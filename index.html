@@ -4,69 +4,103 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Watchlist</title>
-    <link rel="stylesheet" href="/src/responsive.css" />
   </head>
   <body>
     <div id="widget">
-      <header class="hdr">
-        <h1 class="title">Watchlist</h1>
-        <span id="count" class="count" aria-label="Symbols in watchlist">0</span>
-        <span class="spacer"></span>
-        <span id="status" class="status" role="status"></span>
-        <button id="refreshBtn" class="icon-btn" type="button" aria-label="Refresh quotes" title="Refresh">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-        </button>
-        <button id="settingsBtn" class="icon-btn" type="button" aria-label="Customise watchlist" aria-expanded="false" aria-controls="settings" title="Customise">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
-        </button>
-      </header>
+      <div class="main">
+        <header class="hdr">
+          <h1 class="title">Watchlist</h1>
+          <span id="count" class="count" aria-label="Symbols in watchlist">0</span>
+          <span class="spacer"></span>
+          <span id="status" class="status" role="status"></span>
+          <button id="refreshBtn" class="icon-btn" type="button" aria-label="Refresh quotes" title="Refresh">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          </button>
+          <button id="notifBtn" class="icon-btn" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notifPanel" title="Notifications">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+            <span id="notifBadge" class="badge" aria-hidden="true">0</span>
+          </button>
+          <button id="settingsBtn" class="icon-btn" type="button" aria-label="Customise watchlist" aria-expanded="false" aria-controls="settings" title="Customise">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+          </button>
+        </header>
 
-      <form id="toolbar" class="toolbar" autocomplete="off">
-        <input id="addInput" class="field" type="text" maxlength="12" placeholder="Add symbol, e.g. AAPL" aria-label="Add symbol to watchlist" spellcheck="false" />
-        <button id="addBtn" class="btn btn-primary" type="submit">Add</button>
-        <input id="filterInput" class="field field-filter" type="search" maxlength="30" placeholder="Filter" aria-label="Filter watchlist" spellcheck="false" />
-      </form>
+        <form id="toolbar" class="toolbar" autocomplete="off">
+          <input id="addInput" class="field" type="text" maxlength="12" placeholder="Add symbol, e.g. AAPL" aria-label="Add symbol to watchlist" spellcheck="false" />
+          <button id="addBtn" class="btn btn-primary" type="submit">Add</button>
+          <input id="filterInput" class="field field-filter" type="search" maxlength="30" placeholder="Filter" aria-label="Filter watchlist" spellcheck="false" />
+        </form>
 
-      <div id="liveMsg" class="live-msg" role="status"></div>
-      <div id="pending" class="pending" aria-label="Instruments received from other apps"></div>
+        <div id="liveMsg" class="live-msg" role="status"></div>
+        <div id="pending" class="pending" aria-label="Instruments received from other apps"></div>
 
-      <div id="settings" class="settings" role="dialog" aria-label="Customise watchlist"></div>
+        <div id="settings" class="settings" role="dialog" aria-label="Customise watchlist"></div>
 
-      <main class="body">
-        <section id="loading" class="state-panel panel" aria-label="Loading" aria-busy="true">
-          <div class="sk-row"><i class="sk w1"></i><i class="sk w2"></i><i class="sk w3"></i></div>
-          <div class="sk-row"><i class="sk w1"></i><i class="sk w2"></i><i class="sk w3"></i></div>
-          <div class="sk-row"><i class="sk w1"></i><i class="sk w2"></i><i class="sk w3"></i></div>
-          <div class="sk-row"><i class="sk w1"></i><i class="sk w2"></i><i class="sk w3"></i></div>
-        </section>
+        <main class="body">
+          <section id="loading" class="state-panel panel" aria-label="Loading" aria-busy="true">
+            <div class="sk-row"><i class="sk w1"></i><i class="sk w2"></i><i class="sk w3"></i></div>
+            <div class="sk-row"><i class="sk w1"></i><i class="sk w2"></i><i class="sk w3"></i></div>
+            <div class="sk-row"><i class="sk w1"></i><i class="sk w2"></i><i class="sk w3"></i></div>
+            <div class="sk-row"><i class="sk w1"></i><i class="sk w2"></i><i class="sk w3"></i></div>
+          </section>
 
-        <section id="empty" class="state-panel panel center">
-          <p id="emptyTitle" class="state-title"></p>
-          <p id="emptyMsg" class="state-msg"></p>
-          <div class="state-actions">
-            <button id="emptyPrimary" class="btn btn-primary" type="button"></button>
-            <button id="emptySecondary" class="btn" type="button"></button>
-          </div>
-        </section>
+          <section id="empty" class="state-panel panel center">
+            <p id="emptyTitle" class="state-title"></p>
+            <p id="emptyMsg" class="state-msg"></p>
+            <div class="state-actions">
+              <button id="emptyPrimary" class="btn btn-primary" type="button"></button>
+              <button id="emptySecondary" class="btn" type="button"></button>
+            </div>
+          </section>
 
-        <section id="error" class="state-panel panel center" role="alert">
-          <p id="errTitle" class="state-title"></p>
-          <p id="errMsg" class="state-msg"></p>
-          <div class="state-actions">
-            <button id="retryBtn" class="btn btn-primary" type="button">Retry</button>
-          </div>
-        </section>
+          <section id="error" class="state-panel panel center" role="alert">
+            <p id="errTitle" class="state-title"></p>
+            <p id="errMsg" class="state-msg"></p>
+            <div class="state-actions">
+              <button id="retryBtn" class="btn btn-primary" type="button">Retry</button>
+            </div>
+          </section>
 
-        <section id="data" class="state-panel panel no-tilt">
-          <div class="table-wrap">
-            <table id="table" class="table">
-              <caption class="sr-only">Watchlist with key market data. Select a row to share the instrument with linked apps.</caption>
-              <thead id="thead"></thead>
-              <tbody id="tbody"></tbody>
-            </table>
-          </div>
-        </section>
-      </main>
+          <section id="data" class="state-panel panel no-tilt">
+            <div class="table-wrap">
+              <table id="table" class="table">
+                <caption class="sr-only">Watchlist with key market data. Select a row to share the instrument with linked apps.</caption>
+                <thead id="thead"></thead>
+                <tbody id="tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+
+      <aside id="notifPanel" class="notif panel no-tilt" aria-label="Notifications">
+        <div class="notif-hdr">
+          <h2 class="notif-title">Notifications</h2>
+          <span id="notifUnread" class="count" aria-label="Unread notifications">0</span>
+          <span class="spacer"></span>
+          <button id="notifReadAll" class="icon-btn" type="button" aria-label="Mark all as read" title="Mark all as read">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          </button>
+          <button id="notifClear" class="icon-btn" type="button" aria-label="Clear all notifications" title="Clear all">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+          </button>
+          <button id="notifClose" class="icon-btn" type="button" aria-label="Close notifications" title="Close">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div id="notifEmpty" class="notif-empty">
+          <p class="state-title">All quiet</p>
+          <p id="notifHint" class="state-msg"></p>
+        </div>
+        <ul id="notifList" class="notif-list" aria-label="Notification list"></ul>
+
+        <div class="notif-foot">
+          <span id="alertLabel" class="notif-label">Alert at &plusmn;</span>
+          <div id="alertSeg" class="seg" role="group" aria-labelledby="alertLabel"></div>
+        </div>
+        <div id="notifLive" class="sr-only" role="status" aria-live="polite"></div>
+      </aside>
     </div>
     <script type="module" src="/src/main.js"></script>
   </body>

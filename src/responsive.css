@@ -1,7 +1,0 @@
-/* Compact-tile overrides, loaded after styles.css: keep the stale/updated indicator visible. */
-@container w (max-width: 359.98px) {
-  .status {
-    display: block;
-    font-size: 10px;
-  }
-}
