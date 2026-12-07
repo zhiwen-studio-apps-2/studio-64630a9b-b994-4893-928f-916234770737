@@ -1,12 +1,73 @@
 <!doctype html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Studio app</title>
-    </head>
-    <body>
-        <div id="app"></div>
-        <script type="module" src="/src/main.js"></script>
-    </body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Watchlist</title>
+    <link rel="stylesheet" href="/src/responsive.css" />
+  </head>
+  <body>
+    <div id="widget">
+      <header class="hdr">
+        <h1 class="title">Watchlist</h1>
+        <span id="count" class="count" aria-label="Symbols in watchlist">0</span>
+        <span class="spacer"></span>
+        <span id="status" class="status" role="status"></span>
+        <button id="refreshBtn" class="icon-btn" type="button" aria-label="Refresh quotes" title="Refresh">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </button>
+        <button id="settingsBtn" class="icon-btn" type="button" aria-label="Customise watchlist" aria-expanded="false" aria-controls="settings" title="Customise">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+        </button>
+      </header>
+
+      <form id="toolbar" class="toolbar" autocomplete="off">
+        <input id="addInput" class="field" type="text" maxlength="12" placeholder="Add symbol, e.g. AAPL" aria-label="Add symbol to watchlist" spellcheck="false" />
+        <button id="addBtn" class="btn btn-primary" type="submit">Add</button>
+        <input id="filterInput" class="field field-filter" type="search" maxlength="30" placeholder="Filter" aria-label="Filter watchlist" spellcheck="false" />
+      </form>
+
+      <div id="liveMsg" class="live-msg" role="status"></div>
+      <div id="pending" class="pending" aria-label="Instruments received from other apps"></div>
+
+      <div id="settings" class="settings" role="dialog" aria-label="Customise watchlist"></div>
+
+      <main class="body">
+        <section id="loading" class="state-panel panel" aria-label="Loading" aria-busy="true">
+          <div class="sk-row"><i class="sk w1"></i><i class="sk w2"></i><i class="sk w3"></i></div>
+          <div class="sk-row"><i class="sk w1"></i><i class="sk w2"></i><i class="sk w3"></i></div>
+          <div class="sk-row"><i class="sk w1"></i><i class="sk w2"></i><i class="sk w3"></i></div>
+          <div class="sk-row"><i class="sk w1"></i><i class="sk w2"></i><i class="sk w3"></i></div>
+        </section>
+
+        <section id="empty" class="state-panel panel center">
+          <p id="emptyTitle" class="state-title"></p>
+          <p id="emptyMsg" class="state-msg"></p>
+          <div class="state-actions">
+            <button id="emptyPrimary" class="btn btn-primary" type="button"></button>
+            <button id="emptySecondary" class="btn" type="button"></button>
+          </div>
+        </section>
+
+        <section id="error" class="state-panel panel center" role="alert">
+          <p id="errTitle" class="state-title"></p>
+          <p id="errMsg" class="state-msg"></p>
+          <div class="state-actions">
+            <button id="retryBtn" class="btn btn-primary" type="button">Retry</button>
+          </div>
+        </section>
+
+        <section id="data" class="state-panel panel no-tilt">
+          <div class="table-wrap">
+            <table id="table" class="table">
+              <caption class="sr-only">Watchlist with key market data. Select a row to share the instrument with linked apps.</caption>
+              <thead id="thead"></thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
 </html>
