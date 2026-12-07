@@ -142,28 +142,19 @@ body {
   background: var(--color-bg);
 }
 
-/* #widget measures the whole tile (w); .main measures the space left beside the notification panel (m) */
 #widget {
   position: relative;
   display: flex;
-  flex-direction: row;
-  gap: 8px;
+  flex-direction: column;
+  gap: 6px;
   padding: 8px;
   container-type: inline-size;
   container-name: w;
   background: var(--color-bg);
 }
 
-.main {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  container-type: inline-size;
-  container-name: m;
+@container w (min-width: 360px) {
+  /* handled per-element below; container queries cannot style the container itself */
 }
 
 .sr-only {
@@ -235,7 +226,6 @@ body {
   cursor: pointer;
 }
 .icon-btn {
-  position: relative;
   display: inline-grid;
   place-items: center;
   width: 26px;
@@ -335,9 +325,9 @@ body {
   display: none;
   position: absolute;
   top: 38px;
-  right: 0;
+  right: 8px;
   z-index: 1000;
-  width: min(240px, 100%);
+  width: min(240px, calc(100% - 16px));
   max-height: calc(100% - 48px);
   overflow-y: auto;
   padding: 10px;
@@ -526,19 +516,19 @@ tr:hover .row-btn, tr:focus-within .row-btn, tr.selected .row-btn { opacity: 1; 
 .flash-up { animation: flashUp 1.2s ease-out; }
 .flash-down { animation: flashDown 1.2s ease-out; }
 
-/* ---------- responsive: columns follow the width left beside the notification panel ---------- */
-@container m (max-width: 359.98px) {
-  .hdr { gap: 4px; }
-  .field-filter, .name, [data-p="1"], [data-p="2"] { display: none; }
-  .status { font-size: 10px; }
+/* ---------- responsive (container queries) ---------- */
+@container w (max-width: 359.98px) {
+  #widget, .hdr { gap: 4px; }
+  #widget { padding: 6px; }
+  .field-filter, .name, .status, [data-p="1"], [data-p="2"] { display: none; }
   .table td { height: 28px; }
   .ticker { font-size: 12px; }
   .btn { padding: 0 8px; }
 }
-@container m (min-width: 360px) and (max-width: 599.98px) {
+@container w (min-width: 360px) and (max-width: 599.98px) {
   [data-p="2"] { display: none; }
 }
-@container m (min-width: 600px) {
+@container w (min-width: 600px) {
   .table td { height: 36px; }
   .table th, .table td { padding: 0 12px; }
   .name { max-width: 28ch; }

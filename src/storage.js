@@ -1,4 +1,4 @@
-import { STORAGE_KEY, MAX_SYMBOLS, DEFAULT_SYMBOLS, DEFAULT_COLUMNS, ALERT_OPTIONS, DEFAULT_ALERT_PCT } from './config.js';
+import { STORAGE_KEY, MAX_SYMBOLS, DEFAULT_SYMBOLS, DEFAULT_COLUMNS } from './config.js';
 import { COLUMN_KEYS } from './columns.js';
 import { normalizeSymbol } from './data.js';
 
@@ -12,8 +12,6 @@ export function defaultPrefs() {
         sortKey: null,
         sortDir: 'desc',
         connectorId: null,
-        notifOpen: true,
-        alertPct: DEFAULT_ALERT_PCT,
     };
 }
 
@@ -41,8 +39,6 @@ export function loadPrefs() {
         if (typeof p.sortKey === 'string' && COLUMN_KEYS.includes(p.sortKey)) prefs.sortKey = p.sortKey;
         if (p.sortDir === 'asc' || p.sortDir === 'desc') prefs.sortDir = p.sortDir;
         if (typeof p.connectorId === 'string' && p.connectorId.length <= 100) prefs.connectorId = p.connectorId;
-        if (typeof p.notifOpen === 'boolean') prefs.notifOpen = p.notifOpen;
-        if (typeof p.alertPct === 'number' && ALERT_OPTIONS.includes(p.alertPct)) prefs.alertPct = p.alertPct;
     } catch {
         /* corrupt storage: fall back to defaults */
     }

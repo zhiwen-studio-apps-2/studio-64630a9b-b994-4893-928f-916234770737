@@ -1,5 +1,4 @@
 import './styles.css';
-import './notifications.css';
 import { connect } from '@here-io/studio';
 import { MAX_SYMBOLS, STALE_AFTER_MS, DISPLAY_TIMEZONE, DEFAULT_SYMBOLS, DEFAULT_COLUMNS } from './config.js';
 import { COLUMNS, getColumn } from './columns.js';
@@ -7,7 +6,6 @@ import { fetchQuotes, normalizeSymbol, codedError } from './data.js';
 import { fmtPrice, fmtSigned, fmtPct, fmtVolume, direction, fmtTime, PLACEHOLDER } from './format.js';
 import { loadPrefs, savePrefs, defaultPrefs } from './storage.js';
 import { initFdc3, broadcastInstrument, raiseViewChart } from './fdc3.js';
-import { initNotifPanel } from './notifPanel.js';
 import { onThemeChange } from './theme.js';
 
 /** @typedef {import('./types.js').Quote} Quote */
@@ -39,9 +37,6 @@ const state = {
     emptyKind: 'watchlist',
     retryHandler: () => loadQuotes(false),
 };
-
-/** @type {ReturnType<typeof initNotifPanel>} */
-let notif;
 
 /* ---------- small DOM helpers ---------- */
 function el(tag, className, text) {
@@ -129,8 +124,6 @@ async function loadQuotes(silent) {
         state.updatedAt = Date.now();
         state.error = null;
         setMsg('');
-        notif.reportRecovery();
-        notif.checkMoves(quotes);
         if (!quotes.length) {
             showEmpty('noquotes');
         } else {
@@ -140,7 +133,6 @@ async function loadQuotes(silent) {
     } catch (err) {
         if (mine !== reqId) return;
         const d = describeError(err);
-        notif.reportFailure(d.title, d.msg);
         if (silent && state.quotes.size) {
             state.error = d.msg;
             setMsg(d.msg);
@@ -365,25 +357,9 @@ function selectSymbol(symbol) {
     broadcastInstrument(symbol, q ? q.name : null); // user action only
 }
 
-/** A notification was clicked: select its row (user action, so it broadcasts), or offer to add the symbol. */
-function selectFromNotice(symbol) {
-    if (!state.prefs.symbols.includes(symbol)) {
-        queuePending(symbol, false);
-        return;
-    }
-    if (currentState === 'data' && state.filter) {
-        state.filter = '';
-        /** @type {HTMLInputElement} */ ($('filterInput')).value = '';
-        renderBody();
-    }
-    selectSymbol(symbol);
-    if (currentState === 'data') updateSelection(true);
-}
-
 function removeSymbol(symbol) {
     state.prefs.symbols = state.prefs.symbols.filter((s) => s !== symbol);
     state.quotes.delete(symbol);
-    notif.forget(symbol);
     if (state.selected === symbol) state.selected = null;
     savePrefs(state.prefs);
     renderCount();
@@ -421,14 +397,13 @@ function addSymbol(raw) {
 }
 
 function resetWatchlist() {
-    const keep = { connectorId: state.prefs.connectorId, notifOpen: state.prefs.notifOpen, alertPct: state.prefs.alertPct };
+    const sources = state.prefs.connectorId;
     state.prefs = defaultPrefs();
     state.prefs.symbols = [...DEFAULT_SYMBOLS];
     state.prefs.columns = [...DEFAULT_COLUMNS];
-    Object.assign(state.prefs, keep);
+    state.prefs.connectorId = sources;
     state.selected = null;
     savePrefs(state.prefs);
-    notif.resetAlerts();
     setMsg('');
     renderCount();
     closeSettings();
@@ -463,15 +438,10 @@ function renderPending() {
     box.classList.toggle('is-visible', state.pending.length > 0);
 }
 
-/** @param {string} sym @param {boolean} [announce] also post a notification @returns {boolean} whether a new chip was queued */
-function queuePending(sym, announce = true) {
-    if (state.prefs.symbols.includes(sym) || state.pending.includes(sym)) return false;
+function queuePending(sym) {
+    if (state.prefs.symbols.includes(sym) || state.pending.includes(sym)) return;
     state.pending = [...state.pending, sym].slice(-4);
     renderPending();
-    if (announce) {
-        notif.notify({ type: 'info', symbol: sym, title: sym + ' received', message: 'Shared by another app. Use the chip above to add it to your watchlist.' });
-    }
-    return true;
 }
 
 function handleInstrument(ctx) {
@@ -487,17 +457,9 @@ function handleInstrument(ctx) {
 
 function handleInstrumentList(ctx) {
     const list = ctx && Array.isArray(ctx.instruments) ? ctx.instruments.slice(0, 20) : [];
-    let added = 0;
     for (const item of list) {
         const sym = normalizeSymbol(item && item.id && item.id.ticker);
-        if (sym && queuePending(sym, false)) added += 1;
-    }
-    if (added > 0) {
-        notif.notify({
-            type: 'info',
-            title: String(added) + (added === 1 ? ' instrument received' : ' instruments received'),
-            message: 'Shared by another app. Use the chips above to add them to your watchlist.',
-        });
+        if (sym) queuePending(sym);
     }
 }
 
@@ -664,12 +626,9 @@ function wire() {
         if (root.classList.contains('is-visible') && !root.contains(/** @type {Node} */ (ev.target))) closeSettings();
     });
     document.addEventListener('keydown', (ev) => {
-        if (ev.key !== 'Escape') return;
-        if ($('settings').classList.contains('is-visible')) {
+        if (ev.key === 'Escape' && $('settings').classList.contains('is-visible')) {
             closeSettings();
             $('settingsBtn').focus();
-        } else {
-            notif.closeOverlay();
         }
     });
 
@@ -679,12 +638,6 @@ function wire() {
 }
 
 function init() {
-    // The panel exists before any FDC3 callback or async work can reach it
-    notif = initNotifPanel({
-        getPrefs: () => state.prefs,
-        savePrefs,
-        onSelect: selectFromNotice,
-    });
     // FDC3 listeners register first, before any async work
     initFdc3({ onInstrument: handleInstrument, onInstrumentList: handleInstrumentList });
     wire();
